@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Credit Scoring Model</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --white:#ffffff;
+    --mist:#f6f3fc;
+    --lavender-soft:#e9e1fb;
+    --lavender:#a48ee8;
+    --violet:#7c5cd4;
+    --plum:#4a3b7a;
+    --ink:#2c2440;
+    --muted:#8578a3;
+    --risk:#6b3fa0;
+    --good:#5a3fc0;
+    --line:#e3daf7;
+  }
+
+  *{ box-sizing:border-box; }
+
+  body{
+    margin:0;
+    background:var(--white);
+    color:var(--ink);
+    font-family:'Inter', sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  .backdrop{
+    position:fixed;
+    inset:0;
+    background:
+      radial-gradient(circle at 85% -10%, var(--lavender-soft) 0%, transparent 45%),
+      radial-gradient(circle at -10% 110%, var(--mist) 0%, transparent 50%);
+    z-index:-1;
+  }
+
+  .wrap{
+    max-width:1080px;
+    margin:0 auto;
+    padding:56px 28px 80px;
+  }
+
+  header{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-end;
+    gap:24px;
+    margin-bottom:48px;
+    border-bottom:1px solid var(--line);
+    padding-bottom:28px;
+  }
+
+  .eyebrow{
+    font-family:'Space Mono', monospace;
+    font-size:12px;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    color:var(--violet);
+    margin:0 0 10px;
+  }
+
+  h1{
+    font-family:'Fraunces', serif;
+    font-weight:600;
+    font-size:clamp(30px, 4vw, 44px);
+    line-height:1.05;
+    margin:0;
+    color:var(--plum);
+  }
+
+  header p{
+    max-width:280px;
+    font-size:14px;
+    color:var(--muted);
+    margin:0;
+    line-height:1.5;
+  }
+
+  .layout{
+    display:grid;
+    grid-template-columns:1.15fr 1fr;
+    gap:32px;
+  }
+
+  @media (max-width:820px){
+    .layout{ grid-template-columns:1fr; }
+  }
+
+  .card{
+    background:var(--white);
+    border:1px solid var(--line);
+    border-radius:20px;
+    padding:32px;
+  }
+
+  .form-card h2, .result-card h2{
+    font-family:'Fraunces', serif;
+    font-size:20px;
+    font-weight:600;
+    margin:0 0 4px;
+    color:var(--plum);
+  }
+
+  .form-card .sub, .result-card .sub{
+    font-size:13px;
+    color:var(--muted);
+    margin:0 0 26px;
+  }
+
+  .grid-2{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:18px;
+  }
+
+  .field{
+    margin-bottom:18px;
+  }
+
+  .field label{
+    display:flex;
+    justify-content:space-between;
+    font-size:12.5px;
+    color:var(--plum);
+    font-weight:600;
+    margin-bottom:7px;
+  }
+
+  .field label span.val{
+    font-family:'Space Mono', monospace;
+    color:var(--violet);
+    font-weight:400;
+  }
+
+  .field input[type="number"]{
+    width:100%;
+    padding:11px 13px;
+    border-radius:10px;
+    border:1.5px solid var(--line);
+    background:var(--mist);
+    font-family:'Inter', sans-serif;
+    font-size:14px;
+    color:var(--ink);
+    transition:border-color .15s ease, background .15s ease;
+  }
+
+  .field input[type="number"]:focus{
+    outline:none;
+    border-color:var(--violet);
+    background:var(--white);
+  }
+
+  .field input[type="range"]{
+    width:100%;
+    accent-color:var(--violet);
+  }
+
+  button.submit{
+    width:100%;
+    margin-top:8px;
+    padding:14px;
+    border:none;
+    border-radius:12px;
+    background:linear-gradient(135deg, var(--violet), var(--lavender));
+    color:var(--white);
+    font-family:'Inter', sans-serif;
+    font-weight:600;
+    font-size:14.5px;
+    letter-spacing:.01em;
+    cursor:pointer;
+    transition:transform .15s ease, box-shadow .15s ease;
+  }
+
+  button.submit:hover{
+    transform:translateY(-1px);
+    box-shadow:0 10px 24px -8px rgba(124,92,212,.55);
+  }
+
+  button.submit:active{ transform:translateY(0); }
+
+  button.submit:disabled{
+    opacity:.6;
+    cursor:progress;
+  }
+
+  .result-card{
+    position:sticky;
+    top:28px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    text-align:center;
+  }
+
+  .gauge-wrap{
+    width:100%;
+    display:flex;
+    justify-content:center;
+    margin:6px 0 6px;
+  }
+
+  .gauge-label{
+    font-family:'Space Mono', monospace;
+    font-size:38px;
+    font-weight:700;
+    fill:var(--plum);
+  }
+
+  .gauge-sub{
+    font-size:11px;
+    fill:var(--muted);
+    font-family:'Inter', sans-serif;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+  }
+
+  .status-pill{
+    margin-top:10px;
+    padding:8px 18px;
+    border-radius:999px;
+    font-size:13px;
+    font-weight:600;
+    background:var(--lavender-soft);
+    color:var(--violet);
+  }
+
+  .status-pill.risky{
+    background:#efe6fb;
+    color:var(--risk);
+  }
+
+  .placeholder{
+    color:var(--muted);
+    font-size:13.5px;
+    line-height:1.6;
+    padding:20px 6px 4px;
+  }
+
+  .placeholder strong{ color:var(--plum); }
+
+  .divider{
+    width:100%;
+    height:1px;
+    background:var(--line);
+    margin:26px 0 20px;
+  }
+
+  .breakdown{
+    width:100%;
+    text-align:left;
+    font-size:12.5px;
+  }
+
+  .breakdown-row{
+    display:flex;
+    justify-content:space-between;
+    padding:7px 0;
+    border-bottom:1px dashed var(--line);
+    color:var(--muted);
+  }
+
+  .breakdown-row span:last-child{
+    color:var(--ink);
+    font-family:'Space Mono', monospace;
+  }
+
+  .error-box{
+    width:100%;
+    background:#fdf2f2;
+    border:1px solid #f3d6d6;
+    color:#a04444;
+    padding:12px 14px;
+    border-radius:10px;
+    font-size:12.5px;
+    text-align:left;
+    margin-top:14px;
+  }
+
+  footer{
+    text-align:center;
+    margin-top:56px;
+    font-size:12px;
+    color:var(--muted);
+  }
+</style>
+</head>
+<body>
+
+<div class="backdrop"></div>
+
+<div class="wrap">
+
+  <header>
+    <div>
+      <p class="eyebrow">Credit Scoring Model</p>
+      <h1>Credit Scoring<br>Interface</h1>
+    </div>
+    <p>Enter a customer's financial profile and the trained Random Forest model will score their default risk in real time.</p>
+  </header>
+
+  <div class="layout">
+
+    <div class="card form-card">
+      <h2>Customer profile</h2>
+      <p class="sub">All fields feed directly into the trained model.</p>
+
+      <form id="predict-form">
+        <div class="grid-2">
+          <div class="field">
+            <label for="age">Age <span class="val" id="age-val">30</span></label>
+            <input type="range" id="age" min="18" max="70" value="30">
+          </div>
+          <div class="field">
+            <label for="years_employed">Years employed <span class="val" id="years_employed-val">5</span></label>
+            <input type="range" id="years_employed" min="0" max="40" value="5">
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="monthly_income">Monthly income</label>
+          <input type="number" id="monthly_income" value="80000" min="0" step="1000">
+        </div>
+
+        <div class="field">
+          <label for="existing_debt">Existing debt</label>
+          <input type="number" id="existing_debt" value="150000" min="0" step="1000">
+        </div>
+
+        <div class="field">
+          <label for="loan_amount_requested">Loan amount requested</label>
+          <input type="number" id="loan_amount_requested" value="200000" min="0" step="1000">
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="credit_utilization">Credit utilization <span class="val" id="credit_utilization-val">0.40</span></label>
+            <input type="range" id="credit_utilization" min="0" max="1" step="0.01" value="0.4">
+          </div>
+          <div class="field">
+            <label for="num_credit_accounts">Credit accounts <span class="val" id="num_credit_accounts-val">4</span></label>
+            <input type="range" id="num_credit_accounts" min="1" max="15" value="4">
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="num_late_payments">Late payments (past record) <span class="val" id="num_late_payments-val">2</span></label>
+          <input type="range" id="num_late_payments" min="0" max="10" value="2">
+        </div>
+
+        <button type="submit" class="submit" id="submit-btn">Score this customer</button>
+      </form>
+    </div>
+
+    <div class="card result-card" id="result-card">
+      <h2>Risk score</h2>
+      <p class="sub">Default probability, live from the model</p>
+
+      <div class="gauge-wrap">
+        <svg viewBox="0 0 220 130" width="260">
+          <path d="M 20 110 A 90 90 0 0 1 200 110" fill="none" stroke="#e9e1fb" stroke-width="16" stroke-linecap="round"/>
+          <path id="gauge-arc" d="M 20 110 A 90 90 0 0 1 200 110" fill="none" stroke="#7c5cd4" stroke-width="16" stroke-linecap="round"
+                stroke-dasharray="283" stroke-dashoffset="283" style="transition: stroke-dashoffset 1s cubic-bezier(.4,0,.2,1), stroke .4s ease;"/>
+          <text x="110" y="95" text-anchor="middle" class="gauge-label" id="gauge-number">--</text>
+          <text x="110" y="113" text-anchor="middle" class="gauge-sub">default probability</text>
+        </svg>
+      </div>
+
+      <div id="result-placeholder" class="placeholder">
+        Fill in the customer profile and press <strong>Score this customer</strong> to see a live prediction from <strong>credit_model.pkl</strong>.
+      </div>
+
+      <div id="result-content" style="display:none; width:100%;">
+        <div class="status-pill" id="status-pill">Good Customer</div>
+
+        <div class="divider"></div>
+
+        <div class="breakdown">
+          <div class="breakdown-row"><span>Debt-to-income ratio</span><span id="b-dti">--</span></div>
+          <div class="breakdown-row"><span>Loan-to-income ratio</span><span id="b-lti">--</span></div>
+          <div class="breakdown-row"><span>Late payment rate</span><span id="b-lpr">--</span></div>
+        </div>
+      </div>
+
+      <div id="error-box" class="error-box" style="display:none;"></div>
+    </div>
+
+  </div>
+
+  <footer>Credit Scoring Model &mdash; Random Forest classifier</footer>
+
+</div>
+
+<script>
+  // Range sliders ki live value dikhana
+  const ranges = ["age", "years_employed", "credit_utilization", "num_credit_accounts", "num_late_payments"];
+  ranges.forEach(id => {
+    const input = document.getElementById(id);
+    const out = document.getElementById(id + "-val");
+    const update = () => {
+      out.textContent = id === "credit_utilization" ? parseFloat(input.value).toFixed(2) : input.value;
+    };
+    input.addEventListener("input", update);
+    update();
+  });
+
+  const form = document.getElementById("predict-form");
+  const submitBtn = document.getElementById("submit-btn");
+  const placeholder = document.getElementById("result-placeholder");
+  const resultContent = document.getElementById("result-content");
+  const errorBox = document.getElementById("error-box");
+  const statusPill = document.getElementById("status-pill");
+  const gaugeArc = document.getElementById("gauge-arc");
+  const gaugeNumber = document.getElementById("gauge-number");
+
+  const CIRC = 283; // approx arc length for the semi-circle path above
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    submitBtn.disabled = true;
+    submitBtn.textContent = "Scoring...";
+    errorBox.style.display = "none";
+
+    const payload = {
+      age: document.getElementById("age").value,
+      monthly_income: document.getElementById("monthly_income").value,
+      existing_debt: document.getElementById("existing_debt").value,
+      credit_utilization: document.getElementById("credit_utilization").value,
+      num_late_payments: document.getElementById("num_late_payments").value,
+      years_employed: document.getElementById("years_employed").value,
+      num_credit_accounts: document.getElementById("num_credit_accounts").value,
+      loan_amount_requested: document.getElementById("loan_amount_requested").value,
+    };
+
+    try {
+      const res = await fetch("/predict", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json();
+
+      if (!data.success) throw new Error(data.error || "Something went wrong");
+
+      // Gauge update
+      const pct = data.probability; // 0-100
+      const offset = CIRC - (CIRC * pct) / 100;
+      gaugeArc.style.strokeDashoffset = offset;
+      gaugeArc.style.stroke = pct >= 50 ? "#6b3fa0" : "#7c5cd4";
+      gaugeNumber.textContent = pct.toFixed(1) + "%";
+
+      // Status pill
+      statusPill.textContent = data.result;
+      statusPill.className = "status-pill" + (data.prediction === 1 ? " risky" : "");
+
+      // Breakdown (recomputed client-side just for display)
+      const income = parseFloat(payload.monthly_income) || 1;
+      const dti = (parseFloat(payload.existing_debt) / income).toFixed(2);
+      const lti = (parseFloat(payload.loan_amount_requested) / income).toFixed(2);
+      const lpr = (parseFloat(payload.num_late_payments) / (parseFloat(payload.num_credit_accounts) || 1)).toFixed(2);
+      document.getElementById("b-dti").textContent = dti;
+      document.getElementById("b-lti").textContent = lti;
+      document.getElementById("b-lpr").textContent = lpr;
+
+      placeholder.style.display = "none";
+      resultContent.style.display = "block";
+
+    } catch (err) {
+      errorBox.textContent = "Error: " + err.message;
+      errorBox.style.display = "block";
+    } finally {
+      submitBtn.disabled = false;
+      submitBtn.textContent = "Score this customer";
+    }
+  });
+</script>
+
+</body>
+</html>
