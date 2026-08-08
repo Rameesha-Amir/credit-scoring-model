@@ -1,7 +1,7 @@
 # Credit Scoring Model
 
-Ye project ek machine learning model hai jo dummy financial data use karke
-kisi customer ke "creditworthy" hone ya na hone ka prediction karta hai.
+This project is a machine learning model that predicts an individual's
+creditworthiness using dummy financial data.
 
 ## Folder Structure
 
@@ -25,6 +25,10 @@ credit-scoring-model/
 │   ├── evaluate_model.py
 │   └── predict.py
 │
+├── templates/
+│   └── index.html
+│
+├── app.py
 ├── models/
 │   └── credit_model.pkl
 │
@@ -32,26 +36,26 @@ credit-scoring-model/
 └── README.md
 ```
 
-## Kaise Run Karein (VS Code Terminal Mein)
+## How to Run (VS Code Terminal)
 
-1. Sabse pehle main project folder mein jayen:
+1. First, navigate into the project folder:
 ```bash
 cd credit-scoring-model
 ```
 
-2. Virtual environment banayen (optional lekin recommended):
+2. Create a virtual environment (optional but recommended):
 ```bash
 python -m venv venv
 venv\Scripts\activate      # Windows
 source venv/bin/activate   # Mac/Linux
 ```
 
-3. Libraries install karein:
+3. Install the required libraries:
 ```bash
 pip install -r requirements.txt
 ```
 
-4. Step by step scripts run karein (isi order mein):
+4. Run the scripts step by step (in this order):
 ```bash
 python src/generate_dummy_data.py
 python src/data_preprocessing.py
@@ -61,11 +65,50 @@ python src/evaluate_model.py
 python src/predict.py
 ```
 
-## Kya Ho Raha Hai Har Step Mein
+## What Happens in Each Step
 
-1. **generate_dummy_data.py** - Fake/dummy dataset banata hai (1000 customers)
-2. **data_preprocessing.py** - Data clean karta hai (duplicates, missing values)
-3. **feature_engineering.py** - Naye useful features banata hai (ratios waghera)
-4. **train_model.py** - Random Forest model train karta hai
-5. **evaluate_model.py** - Model ki accuracy, precision, recall, F1, ROC-AUC check karta hai
-6. **predict.py** - Naye customer ka data de kar prediction leta hai
+1. **generate_dummy_data.py** - Generates a fake/dummy dataset (1000 customers)
+2. **data_preprocessing.py** - Cleans the data (removes duplicates, handles missing values)
+3. **feature_engineering.py** - Creates new useful features (ratios, etc.)
+4. **train_model.py** - Trains a Random Forest model
+5. **evaluate_model.py** - Checks model performance: Accuracy, Precision, Recall, F1-Score, ROC-AUC
+6. **predict.py** - Takes new customer data and returns a prediction
+
+## Web Interface (Live Prediction in Browser)
+
+In addition to the command-line scripts, there's also a web interface where
+you can enter a customer's details in a form and see a live prediction.
+
+```
+credit-scoring-model/
+├── app.py                  ← Flask backend
+└── templates/
+    └── index.html          ← full interface (HTML + CSS + JS in one file)
+```
+
+**Note:** The model must be trained first (`train_model.py`) before using the interface.
+
+To run:
+```bash
+pip install -r requirements.txt
+python app.py
+```
+
+A link will appear in the terminal, such as `http://127.0.0.1:5000` — open it in your browser.
+Fill in the form and click "Score this customer" to see a live prediction shown as a risk gauge.
+
+## Model Performance
+
+- **Accuracy:** 96.5%
+- **Precision:** 98.95%
+- **Recall:** 94%
+- **F1-Score:** 96.41%
+- **ROC-AUC:** 99.81%
+
+## Tech Stack
+
+- Python
+- pandas, numpy
+- scikit-learn
+- Flask
+- HTML, CSS, JavaScript
